@@ -128,7 +128,7 @@ impl Context {
         self.context
     }
 
-    /// Create a Context from a slice of cl_device_ids.  
+    /// Create a Context from a slice of cl_device_ids.
     ///
     /// * `devices` - a slice of cl_device_ids for an OpenCL Platform.
     /// * `properties` - a null terminated list of cl_context_properties, see
@@ -165,7 +165,7 @@ impl Context {
         Self::from_devices(&devices, &properties, None, ptr::null_mut())
     }
 
-    /// Create a Context from a slice of SubDevices.  
+    /// Create a Context from a slice of SubDevices.
     ///
     /// * `devices` - a slice of SubDevices for an OpenCL Platform.
     /// * `properties` - a null terminated list of cl_context_properties, see
@@ -189,7 +189,7 @@ impl Context {
         Self::from_devices(&devices, properties, pfn_notify, user_data)
     }
 
-    /// Create a Context from a cl_device_type.  
+    /// Create a Context from a cl_device_type.
     ///
     /// * `device_type` - the cl_device_type to create a Context for.
     /// * `properties` - a null terminated list of cl_context_properties, see
@@ -227,8 +227,8 @@ impl Context {
         let device = Device::new(self.devices[0]);
         let mut svm_capability = device.svm_mem_capability();
 
-        for index in 1..self.devices.len() {
-            let device = Device::new(self.devices[index]);
+        for &item in self.devices.iter().take(self.devices.len()).skip(1) {
+            let device = Device::new(item);
             svm_capability &= device.svm_mem_capability();
         }
 
@@ -321,10 +321,10 @@ impl Context {
         unsafe { Ok(ext::terminate_context_khr(self.context)?) }
     }
 
-    /// Create a cl_event linked to an OpenGL sync object.  
+    /// Create a cl_event linked to an OpenGL sync object.
     /// Requires the cl_khr_gl_event extension
     ///
-    /// * `sync` - the sync object in the GL share group associated with context.  
+    /// * `sync` - the sync object in the GL share group associated with context.
     ///
     /// returns a Result containing the new OpenCL event
     /// or the error code from the OpenCL C API function.
@@ -333,11 +333,11 @@ impl Context {
         Ok(gl::create_event_from_gl_sync_khr(self.context, sync)?)
     }
 
-    /// Create an event object linked to an EGL fence sync object.  
+    /// Create an event object linked to an EGL fence sync object.
     /// Requires the cl_khr_egl_event extension
     ///
-    /// * `sync` - the handle to an EGLSync object.  
-    /// * `display` - the handle to an EGLDisplay.  
+    /// * `sync` - the handle to an EGLSync object.
+    /// * `display` - the handle to an EGLDisplay.
     ///
     /// returns a Result containing the new OpenCL event
     /// or the error code from the OpenCL C API function.
@@ -489,9 +489,12 @@ mod tests {
                 let device = Device::new(devices[0]);
                 let context = Context::wrap_cl_context(context, &device);
                 let ref_cnt = context.reference_count().unwrap();
-                assert!(ref_cnt == 1, "Reference count was not 1, was instead {ref_cnt}")
-            },
-            Err(e) => println!("OpenCL error, create_context: {e}")
+                assert!(
+                    ref_cnt == 1,
+                    "Reference count was not 1, was instead {ref_cnt}"
+                )
+            }
+            Err(e) => println!("OpenCL error, create_context: {e}"),
         }
     }
 }

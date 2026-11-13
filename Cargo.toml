@@ -4,7 +4,6 @@ version = "0.12.4"
 authors = ["Ken Barker <ken.barker@via-technology.aero>"]
 description = "A Rust implementation of the Khronos OpenCL 3.0 API and extensions."
 documentation = "https://docs.rs/opencl3/"
-homepage = "https://github.com/kenba/opencl3"
 repository = "https://github.com/kenba/opencl3"
 readme = "README.md"
 keywords = ["opencl", "gpu", "gpgpu"]
